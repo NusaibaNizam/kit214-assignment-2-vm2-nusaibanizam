@@ -1,6 +1,7 @@
 import express from "express";
 import https from "https";
 import fs from "fs";
+import pool from "./db.js";
 
 const app = express();
 app.use(express.json());
@@ -37,6 +38,11 @@ app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({ error: "Internal server error." });
 });
+
+pool
+  .query("SELECT 1")
+  .then(() => console.log("MySQL connected"))
+  .catch((err) => console.error("MySQL connection failed:", err.message));
 
 try {
   const options = {
