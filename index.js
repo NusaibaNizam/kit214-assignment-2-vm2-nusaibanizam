@@ -1,0 +1,51 @@
+import express from "express";
+import https from "https";
+import fs from "fs";
+
+const app = express();
+app.use(express.json());
+
+// CORS: allows the front-end to call this API
+app.use((req, res, next) => {
+  res.header("Access-Control-Allow-Origin", "*");
+  res.header(
+    "Access-Control-Allow-Headers",
+    "Origin, X-Requested-With, Content-Type, Accept, x-api-key, Authorization",
+  );
+  res.header(
+    "Access-Control-Allow-Methods",
+    "GET, POST, PUT, DELETE, OPTIONS, QUERY",
+  );
+  if (req.method === "OPTIONS") return res.sendStatus(200);
+  next();
+});
+
+// Health check, to confirm VM2 is up
+app.get("/info", (req, res) => {
+  res.json({ name: "Nusaiba - Room Service", studentId: "203819" });
+});
+
+// Unknown endpoint: JSON 404
+app.use((req, res) => {
+  res.status(404).json({ error: "Endpoint not found." });
+});
+
+// Bad JSON or unexpected error: JSON response
+app.use((err, req, res, next) => {
+  if (err.type === "entity.parse.failed")
+    return res.status(400).json({ error: "Request body is not valid JSON." });
+  console.error(err);
+  res.status(500).json({ error: "Internal server error." });
+});
+
+try {
+  const options = {
+    key: fs.readFileSync("/etc/ssl/private/apache-selfsigned.key"),
+    cert: fs.readFileSync("/etc/ssl/certs/apache-selfsigned.crt"),
+  };
+  https
+    .createServer(options, app)
+    .listen(3389, () => console.log("Room service HTTPS running on port 3389"));
+} catch (e) {
+  console.error("Error starting HTTPS server:", e);
+}
