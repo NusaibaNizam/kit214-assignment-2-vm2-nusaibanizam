@@ -2,6 +2,7 @@ import express from "express";
 import https from "https";
 import fs from "fs";
 import pool from "./db.js";
+import accessRouter from "./routes/access.js";
 
 const app = express();
 app.use(express.json());
@@ -25,6 +26,8 @@ app.use((req, res, next) => {
 app.get("/info", (req, res) => {
   res.json({ name: "Nusaiba - Room Service", studentId: "203819" });
 });
+
+app.use("/access", accessRouter);
 
 // Unknown endpoint: JSON 404
 app.use((req, res) => {
