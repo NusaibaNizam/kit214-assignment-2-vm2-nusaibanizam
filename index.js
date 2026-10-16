@@ -5,6 +5,7 @@ import pool from "./db.js";
 import accessRouter from "./routes/access.js";
 import canvasRouter from "./routes/canvas.js";
 import chatRouter from "./routes/chat.js";
+import { setupSockets } from "./lib/sockets.js";
 
 const app = express();
 app.use(express.json());
@@ -56,9 +57,11 @@ try {
     key: fs.readFileSync("/etc/ssl/private/apache-selfsigned.key"),
     cert: fs.readFileSync("/etc/ssl/certs/apache-selfsigned.crt"),
   };
-  https
-    .createServer(options, app)
-    .listen(3389, () => console.log("Room service HTTPS running on port 3389"));
+  const server = https.createServer(options, app);
+  setupSockets(server); // web sockets share the same port as the REST API
+  server.listen(3389, () =>
+    console.log("Room service HTTPS running on port 3389"),
+  );
 } catch (e) {
   console.error("Error starting HTTPS server:", e);
 }
