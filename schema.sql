@@ -17,3 +17,10 @@ CREATE TABLE IF NOT EXISTS chat_messages (
     timestamp DATETIME(3) NOT NULL,
     INDEX by_booking (bookingId)
 );
+
+-- One saved game per booking (the whole game state as JSON)
+CREATE TABLE IF NOT EXISTS custom_games (
+    bookingId VARCHAR(64) PRIMARY KEY,
+    state JSON NOT NULL,
+    updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);

@@ -6,6 +6,7 @@ import accessRouter from "./routes/access.js";
 import canvasRouter from "./routes/canvas.js";
 import chatRouter from "./routes/chat.js";
 import { setupSockets } from "./lib/sockets.js";
+import customRouter from './routes/custom.js';
 
 const app = express();
 app.use(express.json());
@@ -33,6 +34,7 @@ app.get("/info", (req, res) => {
 app.use("/access", accessRouter);
 app.use("/canvas", canvasRouter);
 app.use("/chat", chatRouter);
+app.use('/', customRouter); 
 
 // Unknown endpoint: JSON 404
 app.use((req, res) => {
