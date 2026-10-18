@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { requireAuth } from "../middleware/auth.js";
 import { managementGet } from "../lib/management.js";
+import { rememberBooking } from '../lib/chase.js';
 
 const router = Router();
 
@@ -44,6 +45,7 @@ router.post("/", requireAuth, async (req, res) => {
   if (new Date(booking.endTime) <= new Date())
     return res.status(403).json({ error: "This booking has already ended." });
 
+  rememberBooking(bookingId, req.user.id);
   res.json({ success: true, message: "Access granted.", userId: req.user.id });
 });
 
