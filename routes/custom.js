@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { verifyToken } from '../middleware/auth.js';
 import {
     BUTTONS, loadGame, saveGame, handleInput, buttonsFor, renderHtml,
-    rememberBooking, lastBookingOf
+    rememberBooking, lastBookingOf, logBoard
 } from '../lib/chase.js';
 
 const router = Router();
@@ -72,8 +72,10 @@ router.post('/input', async (req, res) => {
     // the reason is shown to that player inside the game instead of failing the request.
     await queued(String(bookingId), async () => {
         const state = await loadGame(String(bookingId));
-        handleInput(state, user, action);
+        const eventsBefore = state.logCount ?? 0;
+        const problem = handleInput(state, user, action);
         await saveGame(String(bookingId), state);
+        if (!problem && action !== 'refresh') logBoard(String(bookingId), state, (state.logCount ?? 0) - eventsBefore);   // full board in the VM2 terminal
     });
     res.json({ success: true, input });
 });
